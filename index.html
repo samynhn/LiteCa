@@ -490,8 +490,9 @@ html.rv .rv-i.in{opacity:1;transform:none}
 .meter i{font:600 10.5px "Inter Tight";font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:#8d8e89}
 .meter .led{font-size:22px}.meter em{color:#8d8e89;font-style:normal}
 .meter .st{margin-left:auto;font:600 11px "Inter Tight";letter-spacing:.12em;text-transform:uppercase;color:#7cb0ff;white-space:nowrap}
-.back{position:relative;background:var(--leather);border-radius:22px;padding:18px 70px 18px 18px;border:1px solid #000;box-shadow:0 20px 40px -22px rgba(0,0,0,.6)}
+.back{position:relative;background:var(--leather);border-radius:22px;padding:18px;border:1px solid #000;box-shadow:0 20px 40px -22px rgba(0,0,0,.6)}
 .back pre{border-radius:8px}
+.bibcopy{position:absolute;top:30px;right:30px;z-index:2;min-height:34px!important;padding:6px 16px!important;font-size:13px!important}
 .bkbtns{position:absolute;right:14px;top:18px;display:grid;gap:8px}
 .bkbtns i{display:block;width:44px;font:700 9px/22px "Inter Tight";letter-spacing:.1em;text-align:center;font-style:normal;color:#d7d7d2;border-radius:6px;background:linear-gradient(180deg,#3a3b3f,#1c1d20);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 1px 2px #000}
 .dpad{position:absolute;right:15px;bottom:18px;width:42px;height:42px;border-radius:50%;background:var(--knurl);box-shadow:0 2px 4px #000}
@@ -534,7 +535,14 @@ html.rv .rv-i.in{opacity:1;transform:none}
 .lane.oomlane{box-shadow:0 0 0 1.5px #ff3b30,0 18px 30px -18px rgba(0,0,0,.9)}
 .lane.oomlane .lname span:first-child{color:#ff6b61}
 .lane.oomlane .ord{color:#ff3b30!important}
-.rprompt{font-size:15px;color:#a6a7a2;font-style:italic;margin:-8px 0 18px;max-width:100ch}
+.rprompt{font-size:15px;color:#c9cac5;font-style:italic;margin:8px 0 0;max-width:100ch;line-height:1.55}
+.rpd{margin:-6px 0 18px}
+.rpd summary{display:inline-flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font:600 12px "Inter Tight";letter-spacing:.14em;text-transform:uppercase;color:#8e9094;padding:4px 0}
+.rpd summary::-webkit-details-marker{display:none}
+.rpd summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.rpd[open] summary::before{transform:rotate(45deg)}
+.rpd summary:hover{color:#e8e8e4}
+.rpd .hd,.rpd[open] .sh{display:none}.rpd[open] .hd{display:inline}
 .sndbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#1b1c1f;color:#d7d7d2;font:600 13px var(--sans);cursor:pointer}
 .sndbtn svg{width:18px;height:18px}.sndbtn .x{display:inline}.sndbtn .w{display:none}
 .sndbtn[aria-pressed=true]{color:#7cb0ff;border-color:#3b82f6}.sndbtn[aria-pressed=true] .x{display:none}.sndbtn[aria-pressed=true] .w{display:inline}
@@ -731,7 +739,7 @@ html.rv .rv-i.in{opacity:1;transform:none}
     <div class="rgrp go"><span class="rlab">Generate</span><button class="gobtn" id="raceGo" aria-label="Generate"><span class="shutterbtn"><i></i></span><b id="raceState">Press to generate</b></button></div>
     <div class="rgrp"><span class="rlab">Sound</span><button class="sndbtn" id="raceSnd" aria-pressed="false" title="Hear LiteCa's audio" aria-label="Hear LiteCa's audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button></div>
   </div>
-  <p class="rprompt" id="racePromptText" hidden></p>
+  <details class="rpd" id="racePromptBox"><summary><span class="sh">Show full prompt</span><span class="hd">Hide full prompt</span></summary><p class="rprompt" id="racePromptText"></p></details>
   <div class="lanes" id="lanes"></div>
   </div>
   </div></section>
@@ -778,11 +786,11 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- ABSTRACT -->
 <section class="band chrome" id="abstract"><div class="wrap">
   <div class="mark"><span class="dot"></span>Abstract</div>
-  <p class="abs">Feature caching accelerates Diffusion Transformers (DiTs) by reusing intermediate features across timesteps. Recently, forecasting-based methods have shown that module features evolve predictably across timesteps, enabling temporal extrapolation for feature forecasting. However, storing module-level features and their historical states introduces substantial cache memory overhead. To solve this problem, <span class="shine">we propose <b>LiteCa</b>, a training-free and plug-and-play memory-efficient feature caching framework.</span> We observe that the Adaptive Layer Normalization (AdaLN) modulation parameters exhibit a low-rank structure, enabling LiteCa to build a more compact cache representation with an adjustable rank for different memory budgets. We further introduce Test-Time Correction to improve generation quality without changing the original forecasting method. Experiments on recent DiT models show that LiteCa reduces feature-cache memory by <b>90–99%</b> compared with module-level caching, while improving both inference speed and generation quality and achieving state-of-the-art performance.</p>
+  <p class="abs"><span class="shine">We propose <b>LiteCa</b>, a training-free and plug-and-play memory-efficient feature caching framework.</span> We observe that the Adaptive Layer Normalization (AdaLN) modulation parameters exhibit a low-rank structure, enabling LiteCa to build a more compact cache representation with an adjustable rank for different memory budgets. We further introduce Test-Time Correction to improve generation quality without changing the original forecasting method. Experiments on recent DiT models show that LiteCa reduces feature-cache memory by <b>90–99%</b> compared with module-level caching, while improving both inference speed and generation quality and achieving state-of-the-art performance.</p>
   <div class="contrib">
-    <div class="lens"><h3>A Unified Memory-Efficient Feature Caching Framework</h3><p>We propose LiteCa, a training-free and plug-and-play feature caching framework that unifies residual caching and module-level caching within a compact representation. LiteCa substantially reduces cache memory overhead and supports flexible memory budgets.</p></div>
-    <div class="lens"><h3>Low-Rank AdaLN with Test-Time Correction</h3><p>We are the first to reveal that AdaLN modulation parameters exhibit a strong low-rank temporal structure shared across modules and channels, which forms the basis of LiteCa's compact cache representation. We further introduce Test-Time Correction (TTC) to improve generation quality without changing the original forecasting method.</p></div>
-    <div class="lens"><h3>General Applicability and Superior Performance</h3><p>Extensive experiments across diverse image and video generation models demonstrate the general applicability of LiteCa. LiteCa reduces cache memory overhead by 90–99% while also improving generation quality and inference speed.</p></div>
+    <div class="lens"><h3>A Unified Memory-Efficient Feature Caching Framework</h3><p>A training-free, plug-and-play framework that unifies residual and module-level caching in one compact cache, sized to the memory budget.</p></div>
+    <div class="lens"><h3>Low-Rank AdaLN with Test-Time Correction</h3><p>We are the first to reveal that AdaLN modulation is low-rank over time, and add Test-Time Correction to improve quality without changing the forecaster.</p></div>
+    <div class="lens"><h3>General Applicability and Superior Performance</h3><p>Across image and video DiTs, LiteCa cuts feature-cache memory by <b style="color:var(--blue)">90–99%</b> while improving both quality and speed.</p></div>
   </div>
 </div></section>
 
@@ -790,7 +798,7 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <section class="band" id="observation"><div class="wrap">
   <div class="mark"><span class="dot"></span>Observation · Figure 2</div>
   <h2>AdaLN modulation exhibits a strong low-rank structure</h2>
-  <p class="lede">The gates in AdaLN follow highly consistent trajectories over denoising timesteps, and the singular-value spectra of individual modules decay rapidly. On FLUX.1-dev and Qwen-Image, the gate, scale, and shift parameters retain most of their energy with only a few ranks, suggesting that low-rank structure is a common property of AdaLN modulation across architectures. Meanwhile, the relative error between residual-level and module-level caching shows different trends across models, motivating a unified representation that supports both caching granularities.</p>
+  <p class="lede">AdaLN gates follow consistent trajectories, and gate, scale and shift keep nearly all their energy within a few ranks on both FLUX.1-dev and Qwen-Image. Meanwhile, whether residual or module-level caching wins differs across models, motivating one representation that covers both.</p>
   <figure style="margin-top:28px"><div class="vfig"><div class="vwin"><img src="assets/fig/fig2.png" alt="Figure 2: AdaLN gate trajectories, per-module spectrum, cumulative energy and caching granularity" loading="lazy"><span class="fl tl"></span><span class="fl tr"></span><span class="fl bl2"></span><span class="fl br"></span></div></div>
   <figcaption><b>(a)</b> Gate trajectories relative to their own time average. <b>(b)</b> Per-module singular-value spectra decay rapidly. <b>(c)</b> Gate, scale and shift keep most energy within a few ranks. <b>(d)</b> The relative error between residual-level and module-level caching shows different trends across models.</figcaption></figure>
 </div></section>
@@ -813,7 +821,7 @@ html.rv .rv-i.in{opacity:1;transform:none}
   <div class="lra">
     <div class="lpanel">
       <div class="panel-h"><span class="pn">1</span>Low-Rank Cache Aggregation</div>
-      <p class="lead">The centered AdaLN gate trajectories are approximated by a rank-K truncated SVD, so each gate factorizes into time-invariant <span class="tw">module weights w<sub>ℓk</sub></span> and timestep-dependent <span class="tb">bases b<sub>k</sub>(t)</span>. Module-level caching stores L module caches because the gates change between t₁ and t₂; since the weights do not, the module features weighted by w<sub>ℓk</sub> are summed into one aggregated cache per rank.</p>
+      <p class="lead">AdaLN gates are low-rank over time: each factorizes into fixed <span class="tw">module weights w<sub>ℓk</sub></span> and a few time-varying <span class="tb">bases b<sub>k</sub>(t)</span>. Since the weights stay fixed, module features merge into one aggregated cache per rank, replacing L module caches with K + 1.</p>
       <svg id="lrSvg" viewBox="0 0 1080 400" role="img" aria-label="Animated low-rank factorization of the gate matrix and the resulting cache aggregation"></svg>
       <div class="panel-ctrl">
         <div class="lr-rank">
@@ -833,7 +841,7 @@ html.rv .rv-i.in{opacity:1;transform:none}
     <div class="lpanel">
       <div class="panel-h"><span class="pn">2</span>Test-Time Correction (TTC)
         <span class="tlg"><i class="ln dashk"></i>full step <i class="ln host"></i>host forecast <i class="ln withttc"></i>with TTC</span></div>
-      <p class="lead">A closer approximation of module-level caching does not necessarily lead to better generation quality. Test-Time Correction adjusts the contribution of each aggregated component with a correction coefficient λ, estimated at the full-computation anchor steps without changing the cached features or the original extrapolation rule. λ = 0 corresponds to residual caching, λ = 1 approximates module-level caching, and the estimated λ is not restricted to [0, 1].</p>
+      <p class="lead">A closer match to module-level caching is not always better quality. TTC fits a correction coefficient λ at the anchor steps the host already computes, without changing the cached features or the forecasting rule.</p>
       <svg id="tSvg" viewBox="0 0 1080 380" role="img" aria-label="Animated Test-Time Correction: correction fitted at an anchor step and applied to the following skip steps"></svg>
       <div class="panel-ctrl one">
         <div class="lr-rank" id="tLamBox">
@@ -887,24 +895,18 @@ html.rv .rv-i.in{opacity:1;transform:none}
   <figcaption style="color:#4a4e56"><b>Figure 7.</b> (a) Per-image latency on FLUX.1-dev (FE=3, N=6, O=2), split into non-overlapping components. (b) Video PSNR vs audio SI-SDR on MiniMax-H3; points labelled video rank / audio rank.</figcaption></figure>
 </div></section>
 
-<!-- CONCLUSION + BIB -->
-<section class="band" id="bibtex"><div class="wrap"><div class="two">
-  <div>
-    <div class="mark"><span class="dot"></span>Conclusion</div>
-    <p class="muted" style="margin-top:14px"><span class="shine">We present LiteCa, a training-free and plug-and-play framework for memory-efficient feature caching.</span> It builds on our finding that AdaLN modulation parameters exhibit a strong low-rank structure. LiteCa unifies residual caching and module-level caching within a compact cache representation with an adjustable rank K for different memory budgets, and Test-Time Correction further estimates the contribution of the aggregated features at anchor steps. Across diverse image and video DiTs, LiteCa reduces feature-cache memory by <b style="color:var(--blue);font-weight:700">90–99%</b> compared with module-level caching while improving generation quality and inference speed.</p>
-  </div>
-  <div>
-    <div class="bibbar"><div class="mark" style="margin:0"><span class="dot"></span>BibTeX</div><button class="btn" id="copyBib" style="min-height:40px">Copy</button></div>
-    <div class="back"><div class="bkbtns" aria-hidden="true"><i>PLAY</i><i>MENU</i><i>ISO</i><i>INFO</i></div><pre id="bib">@misc{liteca2026,
+<!-- BIBTEX -->
+<section class="band" id="bibtex"><div class="wrap" style="max-width:900px">
+    <div class="bibbar"><div class="mark" style="margin:0"><span class="dot"></span>BibTeX</div></div>
+    <div class="back"><button class="btn bibcopy" id="copyBib">Copy</button><pre id="bib">@misc{liteca2026,
   title     = {LiteCa: Memory-Efficient Feature Caching
                for Diffusion Acceleration},
   author    = {Mian-Heng Shan and Cheng-De Fan and Cheng-Yu Yang
                and Cheng-Kuan Lin and Yu-Chee Tseng and Yu-Lun Liu},
   note      = {Under review},
   year      = {2026}
-}</pre><div class="dpad" aria-hidden="true"><i></i></div></div>
-  </div>
-</div></div></section>
+}</pre></div>
+  </div></section>
 
 <footer><div class="wrap"><span style="display:flex;gap:12px;align-items:center"><span class="badge" aria-hidden="true">LiteCa</span>LiteCa · Memory-efficient feature caching</span><a href="#top">Back to top ↑</a></div></footer>
 
@@ -1121,12 +1123,12 @@ function Rangefinder(root,aspect){
 const focusOnView=rf=>{const o=new IntersectionObserver(es=>{if(es[0].isIntersecting){setTimeout(()=>rf.to(100),500);o.disconnect()}},{threshold:.55});o.observe(rf.root)};
 
 /* ---------- shutter race: real MiniMax-H3 videos ---------- */
-const PR=[{k:'cyberpunk',n:'Prompt 1',t:'At night in heavy rain, a futuristic flying car flees through a neon city with two police cars on its tail, banking left and right around the corners.'},
-  {k:'emptyfort',n:'Prompt 2',t:'Ancient China: from behind Zhuge Liang playing the guqin on the city wall, the camera rises to reveal a vast army massed outside the open gate.'},
-  {k:'desklens',n:'Prompt 3',t:'Anime style: the camera pushes into a plain silver camera on a desk, flies through its aperture and into a printed family photo that comes to life.'},
-  {k:'aurora',n:'Prompt 4',t:'Handheld home-video POV beside a frozen lake: friends cheer as the camera tilts up to green and purple aurora rippling across the stars.'},
-  {k:'tidalwave',n:'Prompt 5',t:'On an alien ocean planet, three astronauts in orange suits watch a wave taller than a mountain curl over their heads and darken the sky.'},
-  {k:'kitten',n:'Prompt 6',t:'In a dusty ruined city, a small armored kitten raises its sword and meows, then faces a colossal rock monster towering over the skyscrapers.'}];
+const PR=[{k:'cyberpunk',n:'Neon Chase',t:'At night in heavy rain, a futuristic flying car flees through a neon city with two police cars on its tail, banking left and right around the corners.'},
+  {k:'emptyfort',n:'Empty Fort',t:'Ancient China: from behind Zhuge Liang playing the guqin on the city wall, the camera rises to reveal a vast army massed outside the open gate.'},
+  {k:'desklens',n:'Desk Lens',t:'Anime style: the camera pushes into a plain silver camera on a desk, flies through its aperture and into a printed family photo that comes to life.'},
+  {k:'aurora',n:'Aurora',t:'Handheld home-video POV beside a frozen lake: friends cheer as the camera tilts up to green and purple aurora rippling across the stars.'},
+  {k:'tidalwave',n:'Tidal Wave',t:'On an alien ocean planet, three astronauts in orange suits watch a wave taller than a mountain curl over their heads and darken the sky.'},
+  {k:'kitten',n:'Kitten Knight',t:'In a dusty ruined city, a small armored kitten raises its sword and meows, then faces a colossal rock monster towering over the skyscrapers.'}];
 const RES=[672,1344],MK=['normal','taylorseer','liteca'];
 /* measured on one RTX PRO 6000 (Server), FE3/N3, rank 1; speedup = same-card full-step time / method time, diffusion only */
 const LANES=[{n:'Full-step',sp:[1,1],cache:['—','—']},{n:'Module-level caching',sp:[2.36,null],cache:['19.56 GiB','≈78 GiB']},{n:'LiteCa',sp:[2.61,2.65],cache:['0.39 GiB','1.51 GiB'],lite:1}];
@@ -1134,7 +1136,7 @@ const VRAM=[[63.55,83.22,64.45],[68.1,144,71.5]];      /* GiB; TaylorSeer at 134
 const FULL=6,BUD=96,VW=175,VH=100,RO=210,RI=58;
 const race={p:0,r:0,t0:null,done:false,snd:false};
 const oomLane=i=>race.r===1&&i===1;
-$('#racePrompt').innerHTML=PR.map((x,i)=>`<button aria-pressed="${i===0}" data-p="${i}">${x.n}</button>`).join('');
+$('#racePrompt').innerHTML=PR.map((x,i)=>`<button aria-pressed="${i===0}" data-p="${i}" title="${x.t}">${x.n}</button>`).join('');
 const bat=(v,i)=>{
   if(v==null)return `<div class="vtxt"><span>Peak VRAM</span><b>not reported</b></div><div class="bat"><div class="body">${'<i></i>'.repeat(10)}</div><span class="nub"></span></div><div class="vtxt"><span>No feature cache</span><span></span></div>`;
   const pc=v/BUD,c=pc>1?'r':pc>=.8?'y':'g',n=Math.min(10,Math.round(pc*10));
