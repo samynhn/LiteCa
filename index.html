@@ -747,7 +747,7 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- COMPARE: rank 1 on five models, styled like the Generation quality plate -->
 <section class="band chrome" id="compare"><div class="wrap">
   <div class="mark"><span class="dot"></span>Comparison</div>
-  <h2>LiteCa versus module‑level caching on five DiTs</h2>
+  <h2>Performance Across Five DiTs</h2>
   <div class="cmpbar">
     <div class="rgrp"><span class="rlab">Model</span><div class="lever" id="cmpModel" role="group" aria-label="Model"></div></div>
     <div class="rgrp"><span class="rlab">Auto</span><button class="cmpplay" id="cmpPlay" aria-label="Pause"></button></div>
@@ -761,8 +761,8 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- SUPPORT: LiteCa supports any forecaster, memory budget and cache schedule -->
 <section class="band" id="support"><div class="wrap">
   <div class="mark"><span class="dot"></span>Plug-and-play</div>
-  <h2>One framework for existing forecasters, memory budgets and cache schedules</h2>
-  <p class="lede">LiteCa compresses the cache representation without modifying the host's forecasting rule or schedule, and its rank K adapts the cache to the available memory.</p>
+  <h2>One Framework, Flexible Caching</h2>
+  <p class="lede">LiteCa compresses feature caches without modifying the original linear forecaster or cache schedule. The rank K can be configured based on the user's cache memory budget.</p>
   <div class="sp-fit" id="spFit"><div class="sp-board" id="spBoard">
   <div class="sp-grid" id="spGrid">
     <div class="sp-card"><h3>Forecaster</h3><div class="sp-dock" id="spDock">
@@ -786,19 +786,20 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- ABSTRACT -->
 <section class="band chrome" id="abstract"><div class="wrap">
   <div class="mark"><span class="dot"></span>Abstract</div>
+  <h2>A Compact Representation for Feature Caching</h2>
   <p class="abs"><span class="shine">We propose <b>LiteCa</b>, a training-free and plug-and-play memory-efficient feature caching framework.</span> We observe that the Adaptive Layer Normalization (AdaLN) modulation parameters exhibit a low-rank structure, enabling LiteCa to build a more compact cache representation with an adjustable rank for different memory budgets. We further introduce Test-Time Correction to improve generation quality without changing the original forecasting method. Experiments on recent DiT models show that LiteCa reduces feature-cache memory by <b>90–99%</b> compared with module-level caching, while improving both inference speed and generation quality and achieving state-of-the-art performance.</p>
   <div class="contrib">
     <div class="lens"><h3>A Unified Memory-Efficient Feature Caching Framework</h3><p>A training-free, plug-and-play framework that unifies residual and module-level caching in one compact cache, sized to the memory budget.</p></div>
     <div class="lens"><h3>Low-Rank AdaLN with Test-Time Correction</h3><p>We are the first to reveal that AdaLN modulation is low-rank over time, and add Test-Time Correction to improve quality without changing the forecaster.</p></div>
-    <div class="lens"><h3>General Applicability and Superior Performance</h3><p>Across image and video DiTs, LiteCa cuts feature-cache memory by <b style="color:var(--blue)">90–99%</b> while improving both quality and speed.</p></div>
+    <div class="lens"><h3>90–99% Less Cache Memory</h3><p>Across image and video DiTs, LiteCa cuts feature-cache memory by <b style="color:var(--blue)">90–99%</b> while improving both quality and speed.</p></div>
   </div>
 </div></section>
 
 <!-- OBSERVATION -->
 <section class="band" id="observation"><div class="wrap">
   <div class="mark"><span class="dot"></span>Observation · Figure 2</div>
-  <h2>AdaLN modulation exhibits a strong low-rank structure</h2>
-  <p class="lede">AdaLN gates follow consistent trajectories, and gate, scale and shift keep nearly all their energy within a few ranks on both FLUX.1-dev and Qwen-Image. Meanwhile, whether residual or module-level caching wins differs across models, motivating one representation that covers both.</p>
+  <h2>The Low-Rank Structure of AdaLN Modulation</h2>
+  <p class="lede">AdaLN gates exhibit consistent temporal trajectories, while a few singular components capture nearly all the energy of gate, scale and shift parameters. The relative performance of residual and module-level caching varies across models, motivating a unified cache representation.</p>
   <figure style="margin-top:28px"><div class="vfig"><div class="vwin"><img src="assets/fig/fig2.png" alt="Figure 2: AdaLN gate trajectories, per-module spectrum, cumulative energy and caching granularity" loading="lazy"><span class="fl tl"></span><span class="fl tr"></span><span class="fl bl2"></span><span class="fl br"></span></div></div>
   <figcaption><b>(a)</b> Gate trajectories relative to their own time average. <b>(b)</b> Per-module singular-value spectra decay rapidly. <b>(c)</b> Gate, scale and shift keep most energy within a few ranks. <b>(d)</b> The relative error between residual-level and module-level caching shows different trends across models.</figcaption></figure>
 </div></section>
@@ -806,8 +807,8 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- METHOD -->
 <section class="band chrome" id="method"><div class="wrap">
   <div class="mark"><span class="dot"></span>Method · Figure 3</div>
-  <h2>LiteCa and caching granularities</h2>
-  <p class="lede" style="color:#4a4e56">LiteCa uses low-rank AdaLN gate trajectories to replace L module caches with K + 1 aggregated caches, and calibrates their contributions online at existing anchor steps.</p>
+  <h2>From Module-Level Caching to LiteCa</h2>
+  <p class="lede" style="color:#4a4e56">LiteCa replaces L module-level caches with one residual cache and K gate-weighted feature caches. Test-Time Correction automatically adjusts their contributions at anchor steps.</p>
   <figure style="margin-top:28px"><div class="vfig"><div class="vwin"><img src="assets/fig/fig3.png" alt="Figure 3: LiteCa and caching granularities" loading="lazy"><span class="fl tl"></span><span class="fl tr"></span><span class="fl bl2"></span><span class="fl br"></span></div></div>
   <figcaption style="color:#4a4e56"><b>Figure 3.</b> (a) Module-level caching keeps one cache per module but incurs large memory overhead. (b) Residual caching merges them into one cache but loses fine-grained module-level control. (c) LiteCa keeps the residual cache of (b) and K aggregated caches, with K set by the memory budget. Low-rank gates factorize into time-varying bases \(b_k(t)\) and time-invariant module weights \(\mathbf w_{\ell k}\) ①, and Test-Time Correction sets the contribution of the aggregated caches with coefficients \(\lambda\) at anchor steps ②. Each part is animated below.</figcaption></figure>
 
@@ -859,7 +860,7 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- RESULTS -->
 <section class="band" id="results"><div class="wrap">
   <div class="mark"><span class="dot"></span>Experiments · Tables 1–2</div>
-  <h2>Text-to-image and text-to-video generation</h2>
+  <h2>Image and Video Generation</h2>
   <p class="lede">Across the evaluated ranks, LiteCa reduces the persistent feature cache by 90.6–99.17% on image models and 91.1–99.2% on video models, while improving generation quality and remaining faster than both hosts on every video model.</p>
   <div class="qual" id="qual">
     <div class="qbar2">
@@ -880,16 +881,16 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- ABLATIONS -->
 <section class="band chrome" id="ablation"><div class="wrap">
   <div class="mark"><span class="dot"></span>Experiments · Figures 6–7</div>
-  <h2>Ablation study and analysis</h2>
+  <h2>Ablation Studies</h2>
   <div class="two" style="margin-top:30px">
-    <div><h3>Number of Low-Rank Components</h3><p class="muted" style="color:#4a4e56">With Test-Time Correction disabled and only the LiteCa rank varied, the error relative to module-level TaylorSeer falls rapidly with only a few components, confirming that the low-rank structure in Figure 2c persists during inference.</p></div>
-    <div><h3>Effect of the Correction Coefficient</h3><p class="muted" style="color:#4a4e56">λ = 0 corresponds to residual caching, while λ = 1 adds the low-rank component to approximate module-level caching. The best fixed coefficient can lie away from both endpoints. Test-Time Correction estimates the coefficient online without offline search or calibration, and consistently reduces the prediction error at skipped steps.</p></div>
+    <div><h3>Effect of Rank</h3><p class="muted" style="color:#4a4e56">With TTC disabled, a few low-rank components rapidly reduce the approximation error relative to module-level TaylorSeer.</p></div>
+    <div><h3>Effect of Test-Time Correction</h3><p class="muted" style="color:#4a4e56">The optimal λ can differ from both caching endpoints. TTC estimates λ online to reduce prediction error without offline calibration.</p></div>
   </div>
   <figure style="margin-top:20px"><div class="print"><div class="neg"><img src="assets/fig/fig6.png" alt="Figure 6: ablation studies" loading="lazy"></div></div>
   <figcaption style="color:#4a4e56"><b>Figure 6.</b> (a) Final-latent relative L1 error to module-level TaylorSeer vs LiteCa rank (TTC off). (b) LPIPS on FLUX.1-dev under fixed λ, with TaylorSeer and online TTC as references. (c) Per-step relative L1 error on FLUX.1-dev. LiteCa is rank 1 in (b) and (c).</figcaption></figure>
   <div class="two" style="margin-top:48px">
-    <div><h3>Latency Breakdown</h3><p class="muted" style="color:#4a4e56">Cache construction, the gate decomposition and Test-Time Correction add little to the latency of a forward pass. LiteCa remains faster than the host at every rank, because a skipped step forecasts only K + 1 aggregated caches rather than one expansion for every module.</p></div>
-    <div><h3>Ranks for Different Streams and Modalities</h3><p class="muted" style="color:#4a4e56">Each residual stream, and each modality with its own AdaLN modulation, has its own gate trajectory, so LiteCa sets the rank and fits the correction coefficients separately for each. On MiniMax-H3, a higher video rank improves the video, and per-modality coefficients substantially improve the audio.</p></div>
+    <div><h3>Latency Breakdown</h3><p class="muted" style="color:#4a4e56">LiteCa remains faster than the host across all tested ranks by forecasting only K + 1 aggregated caches per skipped step.</p></div>
+    <div><h3>Per-Stream and Per-Modality Ranks</h3><p class="muted" style="color:#4a4e56">LiteCa supports independent ranks and correction coefficients for each stream or modality. On MiniMax-H3, higher video ranks improve video quality, while separate coefficients improve audio quality.</p></div>
   </div>
   <figure style="margin-top:20px"><div class="print"><div class="neg"><img src="assets/fig/fig7.png" alt="Figure 7: latency breakdown and per-modality ranks" loading="lazy"></div></div>
   <figcaption style="color:#4a4e56"><b>Figure 7.</b> (a) Per-image latency on FLUX.1-dev (FE=3, N=6, O=2), split into non-overlapping components. (b) Video PSNR vs audio SI-SDR on MiniMax-H3; points labelled video rank / audio rank.</figcaption></figure>
