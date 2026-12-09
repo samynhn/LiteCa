@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Mian-Heng Shan
+# SPDX-License-Identifier: Apache-2.0
+
+# CogVideoX 2B T2V, Taylor FE8/N5/O1, one correction direction.
+forecast: taylor
+warmup_steps: 8
+refresh_interval: 5
+max_order: 1
+gate_rank: 1
+correction: ttc

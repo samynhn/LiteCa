@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager, nullcontext
@@ -34,6 +35,56 @@ WAN_NEGATIVE_PROMPT = (
     "画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，"
     "杂乱的背景，三条腿，背景人很多，倒着走"
 )
+
+
+# CogVideoX text_encoder fail-fast (2026-12-08): the text_encoder weights
+# downloaded on 2026-12-07 had the exact expected byte sizes yet 79/219
+# tensors were all zeros, so every CogVideoX run silently became an
+# unconditional generation -- only caught afterwards from identical video
+# MD5s. Probe the loaded encoder with one short sentence right after load;
+# a (near-)zero T5 output means the weights are corrupt. One extra T5
+# forward is negligible next to a full video run.
+TEXT_ENCODER_PROBE_PROMPT = "Ocean waves at sunset."
+TEXT_ENCODER_PROBE_MAX_ABS = 1e-6
+
+
+def check_text_encoder_output(embeds: Tensor) -> None:
+    """Raise if a text-encoder output is all (or nearly all) zeros.
+
+    Pure-tensor check, so it can be unit-tested without loading any model.
+    """
+    if embeds is None or embeds.numel() == 0:
+        raise RuntimeError(
+            "CogVideoX text_encoder returned an empty output for the probe "
+            "prompt -- the text_encoder weights are most likely corrupt. "
+            "Re-download the two text_encoder files and run "
+            "check-zero-tensors.py on the text_encoder directory before "
+            "running again."
+        )
+    max_abs = embeds.detach().float().abs().max().item()
+    if not math.isfinite(max_abs) or max_abs < TEXT_ENCODER_PROBE_MAX_ABS:
+        raise RuntimeError(
+            "CogVideoX text_encoder output is all (or nearly all) zeros "
+            f"(max |.| = {max_abs:.3g}) for the probe prompt "
+            f"{TEXT_ENCODER_PROBE_PROMPT!r} -- the text_encoder weights are "
+            "most likely corrupt. Re-download the two text_encoder files "
+            "and run check-zero-tensors.py on the text_encoder directory "
+            "before running again."
+        )
+
+
+@torch.inference_mode()
+def check_cogvideox_text_encoder(
+    pipe: DiffusionPipeline, settings: Settings
+) -> None:
+    """Encode one short probe prompt and fail fast if the output is all zeros."""
+    embeds, _ = pipe.encode_prompt(
+        prompt=TEXT_ENCODER_PROBE_PROMPT,
+        device=torch.device(settings.device),
+        max_sequence_length=226,
+        do_classifier_free_guidance=False,
+    )
+    check_text_encoder_output(embeds)
 
 
 @dataclass(frozen=True)
@@ -96,6 +147,19 @@ MODELS = {
         encoder_dtype="float16",
         vae_dtype="float16",
         second_encoder=True,
+    ),
+    "cogvideox": ModelPreset(
+        "THUDM/CogVideoX-2b",
+        "CogVideoXPipeline",
+        720,
+        480,
+        6.0,
+        frames=49,
+        fps=8,
+        negative_prompt="",
+        encoder_dtype="float16",
+        transformer_dtype="float16",
+        vae_dtype="float16",
     ),
 }
 
@@ -319,6 +383,11 @@ def load_stage(settings: Settings, stage: str) -> Iterator[DiffusionPipeline]:
     try:
         pipe.to(settings.device)
         pipe.set_progress_bar_config(disable=True)
+        if settings.model == "cogvideox" and stage == "encode":
+            # Fail fast on corrupt text_encoder weights (see
+            # check_cogvideox_text_encoder): one probe encode right after
+            # load, before any real work is done.
+            check_cogvideox_text_encoder(pipe, settings)
         if settings.model == "wan" and stage == "diffusion":
             pipe.scheduler = diffusers.UniPCMultistepScheduler(
                 prediction_type="flow_prediction", use_flow_sigmas=True, flow_shift=5.0
@@ -358,6 +427,11 @@ def encode(pipe: DiffusionPipeline, settings: Settings, prompt: str) -> Embeddin
     if settings.model == "wan":
         embeds, _ = pipe.encode_prompt(
             **kwargs, max_sequence_length=512, do_classifier_free_guidance=False
+        )
+        return {"prompt_embeds": embeds.cpu()}
+    if settings.model == "cogvideox":
+        embeds, _ = pipe.encode_prompt(
+            **kwargs, max_sequence_length=226, do_classifier_free_guidance=False
         )
         return {"prompt_embeds": embeds.cpu()}
 
@@ -414,7 +488,13 @@ def diffuse(
         guidance_scale=preset.guidance,
         generator=generator,
         output_type="latent",
-        max_sequence_length=256 if settings.model == "hunyuan_video" else 512,
+        max_sequence_length=(
+            226
+            if settings.model == "cogvideox"
+            else 256
+            if settings.model == "hunyuan_video"
+            else 512
+        ),
     )
     if settings.frames is not None:
         kwargs["num_frames"] = settings.frames
@@ -437,6 +517,9 @@ def decode(pipe: DiffusionPipeline, settings: Settings, latent: Tensor):
         latent = pipe._unpack_latents(
             latent, settings.height, settings.width, pipe.vae_scale_factor
         )
+    if settings.model == "cogvideox":
+        # CogVideoX keeps latents as [B, F, C, H, W]; the VAE wants [B, C, F, H, W].
+        latent = latent.permute(0, 2, 1, 3, 4)
     if settings.model in ("qwen_image", "wan"):
         latent = latent.to(vae.dtype)
         mean = latent.new_tensor(config.latents_mean).view(1, -1, 1, 1, 1)
