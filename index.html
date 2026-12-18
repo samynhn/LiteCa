@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LiteCa project page</title>
+<title>[ICLR 2027] LiteCa: Memory-Efficient Feature Caching for Diffusion Acceleration</title>
 <meta name="description" content="LiteCa: Memory-Efficient Feature Caching for Diffusion Acceleration. Training-free, plug-and-play; 90–99% less feature-cache memory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -732,6 +732,54 @@ html.rv .rv-i.in{opacity:1;transform:none}
 .teaser{background:#0e0e10;padding:clamp(28px,4vw,56px) max(5vw,18px) 0}
 .teaser .wrap{max-width:1280px}
 .teaser video{display:block;width:100%;aspect-ratio:16/9;border-radius:var(--R);background:#0e0e10;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -30px rgba(0,0,0,.9)}
+/* ICLR 2027 acceptance announcement */
+.acceptance-strip{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45em;
+  margin:0;
+  padding:10px 14px;
+  font:500 clamp(15px,2vw,22px)/1.35 "Inter Tight",sans-serif;
+  color:#fff;
+  background:linear-gradient(100deg,#2563eb,#7137dd 48%,#db2777);
+  background-size:115% 100%;
+  animation:acceptance-gradient 7s ease-in-out infinite alternate;
+}
+.acceptance-strip strong{font-weight:700}
+@keyframes acceptance-gradient{
+  from{background-position:0% 50%}
+  to{background-position:100% 50%}
+}
+.acceptance-corner{
+  position:absolute;
+  top:0;
+  right:0;
+  width:clamp(92px,16vw,196px);
+  aspect-ratio:1.22;
+  overflow:hidden;
+  border-radius:0 var(--R) 0 0;
+  pointer-events:none;
+  z-index:3;
+}
+.acceptance-ribbon{
+  position:absolute;
+  top:28%;
+  right:-30%;
+  width:142%;
+  height:28%;
+  display:grid;
+  place-items:center;
+  transform:rotate(39deg);
+  font:800 clamp(10px,1.6vw,19px)/1 "Inter Tight",sans-serif;
+  letter-spacing:.05em;
+  color:#392805;
+  background:linear-gradient(100deg,#d5a321,#ffcf47 60%,#e5ab24);
+  box-shadow:0 4px 9px rgba(0,0,0,.24);
+}
+@media(prefers-reduced-motion:reduce){
+  .acceptance-strip{animation:none}
+}
 </style>
 <script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]]},svg:{fontCache:"global"}};</script>
 </head>
@@ -744,6 +792,8 @@ html.rv .rv-i.in{opacity:1;transform:none}
     <div class="plate">
       <div class="engr"><h1 class="t">Lite<b>Ca</b></h1></div>
     </div>
+    <div class="acceptance-corner" aria-hidden="true"><div class="acceptance-ribbon">ACCEPTED</div></div>
+    <div class="acceptance-strip"><span aria-hidden="true">🎉</span><span>Accepted to <strong>ICLR 2027</strong></span></div>
     <div class="leather">
       <p class="sub">Memory-Efficient Feature Caching for Diffusion Acceleration</p>
       <div class="authors">
@@ -950,13 +1000,13 @@ html.rv .rv-i.in{opacity:1;transform:none}
 <!-- BIBTEX -->
 <section class="band" id="bibtex"><div class="wrap" style="max-width:900px">
     <div class="bibbar"><div class="mark" style="margin:0"><span class="dot"></span>BibTeX</div></div>
-    <div class="back"><button class="btn bibcopy" id="copyBib">Copy</button><pre id="bib">@misc{liteca2026,
+    <div class="back"><button class="btn bibcopy" id="copyBib">Copy</button><pre id="bib">@inproceedings{liteca2027,
   title     = {LiteCa: Memory-Efficient Feature Caching
                for Diffusion Acceleration},
   author    = {Mian-Heng Shan and Cheng-De Fan and Cheng-Yu Yang
                and Cheng-Kuan Lin and Yu-Chee Tseng and Yu-Lun Liu},
-  note      = {Under review},
-  year      = {2026},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027},
   url       = {https://arxiv.org/abs/2612.06318}
 }</pre></div>
   </div></section>
