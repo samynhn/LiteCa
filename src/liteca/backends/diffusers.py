@@ -38,10 +38,23 @@ class _DiffusersRun:
         self.region.reset()
 
     def step_index(self) -> int:
-        step = self.scheduler.step_index or 0
+        # The Scheduler protocol allows step_index to be None, and some
+        # schedulers (CogVideoX DDIM/DPM) do not expose the attribute at all.
+        # Fall back to the number of completed LiteCa steps. NOTE: this must
+        # NOT count denoiser calls — pipelines such as Wan and Qwen call the
+        # denoiser twice per scheduler step (cond + uncond/neg), so a
+        # per-call counter makes the second call look like the next step and
+        # trips the wrapper's step check (IntegrationNotImplementedError on
+        # the first diffusion step). Single-call pipelines (FLUX, Hunyuan,
+        # CogVideoX) behave identically either way.
+        native = getattr(self.scheduler, "step_index", None)
+        if native is not None:
+            step = native or 0
+        else:
+            step = self.region.expected_step
         if any(
             len(scheduler.timesteps) != len(self.scheduler.timesteps)
-            or (scheduler.step_index or 0) != step
+            or (getattr(scheduler, "step_index", None) or 0) != step
             for scheduler in self.schedulers[1:]
         ):
             raise RuntimeError("LiteCa schedulers are out of sync")
@@ -86,7 +99,11 @@ class _DiffusersRun:
                     last = len(self.advanced) + 1 == len(self.schedulers)
                     prepared = self.region.prepare_step() if last else None
                     result = original_step(*args, **kwargs)
-                    if scheduler.step_index != self.region.expected_step + 1:
+                    native_index = getattr(scheduler, "step_index", None)
+                    if (
+                        native_index is not None
+                        and native_index != self.region.expected_step + 1
+                    ):
                         raise RuntimeError("scheduler must advance by one LiteCa step")
                     if prepared is None:
                         self.advanced.add(id(scheduler))

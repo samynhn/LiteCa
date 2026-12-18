@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from liteca.bindings.model import ModelAdapter
 from liteca.errors import IntegrationNotImplementedError
+from liteca.models.cogvideox.adapter import CogVideoXAdapter
 from liteca.models.flux.adapter import FluxAdapter
 from liteca.models.hunyuan_video.adapter import HunyuanVideoAdapter
 from liteca.models.minimax_h3.adapter import MiniMaxH3Adapter
@@ -30,6 +31,11 @@ class _Binding:
 
 _BINDINGS = {
     "FluxPipeline": _Binding("FluxTransformer2DModel", FluxAdapter),
+    "CogVideoXPipeline": _Binding(
+        "CogVideoXTransformer3DModel",
+        CogVideoXAdapter,
+        ("CogVideoXDDIMScheduler", "CogVideoXDPMScheduler"),
+    ),
     "QwenImagePipeline": _Binding("QwenImageTransformer2DModel", QwenImageAdapter),
     "MiniMaxH3ModularPipeline": _Binding(
         "MiniMaxH3Transformer3DModel",
