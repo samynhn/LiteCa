@@ -37,7 +37,28 @@ def replace_instance(instance: object, name: str, value: object) -> Callable[[],
 def _register_instance_forward(
     module: nn.Module, wrap: WrapForward
 ) -> Callable[[], None]:
-    return replace_instance(module, "forward", wrap(getattr(module, "forward")))
+    """Wrap the native forward inside any Accelerate hook on the module.
+
+    Accelerate moves the native forward to _old_forward while its hook is attached,
+    and moves it back when the hook is removed. LiteCa reads model weights before the
+    native forward, so it must run after the hook has moved them to the GPU. The
+    wrapper can change slots before cleanup, for example with model CPU offload.
+    """
+    name = "_old_forward" if "_old_forward" in vars(module) else "forward"
+    previous = vars(module).get(name, _MISSING)
+    native = getattr(module, name)
+    wrapped = wrap(native)
+    setattr(module, name, wrapped)
+
+    def restore() -> None:
+        for slot in ("forward", "_old_forward"):
+            if vars(module).get(slot) is wrapped:
+                if slot == "forward" and previous is _MISSING:
+                    delattr(module, slot)
+                else:
+                    setattr(module, slot, native)
+
+    return restore
 
 
 def bind_model(
