@@ -31,6 +31,12 @@ def reference_basis(
     gates = torch.stack([gate.squeeze(1) for gate in table], dim=1)
     if order is not None:
         gates = gates[:, order]
+    # PPU-ZW810E workaround: float64 GEMM and torch.linalg.eigh both abort
+    # (SIGABRT) on this card's ACOMPUTE backend. The gate table is tiny (one
+    # row per timestep), so run the whole decomposition on CPU and move the
+    # results back to the model device at the end.
+    device = gates.device
+    gates = gates.cpu()
     values = gates.float()
     centered = (values - values.mean(0)).flatten(1)
     gram = (centered @ centered.T).double()
@@ -69,8 +75,8 @@ def reference_basis(
     weights = weights.reshape(rank, *gates.shape[1:])
     if order is not None:
         weights = weights[:, sorted(range(len(order)), key=order.__getitem__)]
-    return coordinates, tuple(
-        tuple(weight[:, None].unbind(0)) for weight in weights.unbind(1)
+    return coordinates.to(device), tuple(
+        tuple(weight[:, None].to(device).unbind(0)) for weight in weights.unbind(1)
     )
 
 
@@ -228,7 +234,11 @@ def pooled_reference_basis(
         return groups[0].new_empty((groups[0].shape[0], 0)), tuple(
             group.new_empty((0, *group.shape[1:])) for group in groups
         )
-    centered = tuple((group - group.mean(0)).flatten(1).double() for group in groups)
+    # PPU-ZW810E workaround: float64 GEMM and eigh abort on this card; run on CPU.
+    device = groups[0].device
+    centered = tuple(
+        (group - group.mean(0)).flatten(1).double().cpu() for group in groups
+    )
     gram = sum(group @ group.T for group in centered)
     values, vectors = torch.linalg.eigh(gram)
     live = min(rank, len(values))
@@ -248,4 +258,4 @@ def pooled_reference_basis(
             torch.cat((weight, weight.new_zeros((rank - live, *weight.shape[1:]))))
             for weight in weights
         )
-    return coordinates, weights
+    return coordinates.to(device), tuple(w.to(device) for w in weights)

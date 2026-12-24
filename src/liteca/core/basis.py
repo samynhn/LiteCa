@@ -102,11 +102,18 @@ def build_basis(
         if gate_rank == 0:
             break
         members = [i for i, label in enumerate(labels) if label == group]
-        gram = torch.zeros((steps, steps), dtype=compute_dtype, device=device)
+        # PPU-ZW810E workaround: float64 GEMM and eigh both abort on this
+        # card; build the Gram matrix and run eigh on CPU. The centered
+        # gates are kept to reuse for the projection below.
+        gram = torch.zeros((steps, steps), dtype=compute_dtype)
+        centered_cpu = {}
         for i in members:
             centered = (modules[i].to(compute_dtype) - means[i]).reshape(steps, -1)
-            gram.add_(centered @ centered.T)
+            centered_cpu[i] = centered.cpu()
+            gram.add_(centered_cpu[i] @ centered_cpu[i].T)
         eigenvalues, eigenvectors = torch.linalg.eigh(gram)
+        eigenvalues = eigenvalues.to(device)
+        eigenvectors = eigenvectors.to(device)
         largest = float(eigenvalues[-1].clamp_min(0))
         threshold = torch.finfo(compute_dtype).eps * steps * largest
         chosen = torch.nonzero(eigenvalues > threshold).flatten().flip(0)[:gate_rank]
@@ -122,8 +129,9 @@ def build_basis(
         start = group_index * gate_rank
         coordinates[:, start : start + live] = temporal * singular
         for i in members:
-            centered = (modules[i].to(compute_dtype) - means[i]).reshape(steps, -1)
-            projected = (temporal.T @ centered) / singular[:, None]
+            # PPU-ZW810E workaround: same float64 GEMM issue as the Gram
+            # matrix above; project on CPU, then copy the result back.
+            projected = (temporal.cpu().T @ centered_cpu[i]) / singular.cpu()[:, None]
             weights[i][start : start + live] = projected.reshape(
                 live, *modules[i].shape[1:]
             )

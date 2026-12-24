@@ -22,6 +22,30 @@ from typing import TYPE_CHECKING
 import torch
 from torch import Tensor
 
+# PPU-ZW810E workaround: the ACOMPUTE backend aborts (SIGABRT) when SDPA
+# dispatches to the flash / mem-efficient kernels. Force the math backend
+# (plain matmul + softmax), which runs fine on this card. Applies to both
+# the text encoders and the diffusion transformer (both use SDPA).
+torch.backends.cuda.enable_flash_sdp(False)
+torch.backends.cuda.enable_mem_efficient_sdp(False)
+torch.backends.cuda.enable_math_sdp(True)
+
+# PPU-ZW810E workaround 2: F.linear dispatches to a cuBLASLt kernel that the
+# ACOMPUTE backend aborts on (SIGABRT), while plain matmul + bias works fine
+# (verified on CLIP fc2). Replace F.linear with manual matmul + bias so all
+# Linear layers in the encoders / transformer / VAE run on this card.
+import torch.nn.functional as _F
+
+
+def _linear_manual(input, weight, bias=None):
+    out = input @ weight.t()
+    if bias is not None:
+        out = out + bias
+    return out
+
+
+_F.linear = _linear_manual
+
 from liteca import LiteCaConfig, apply_patch, load_model_config
 
 if TYPE_CHECKING:
@@ -449,7 +473,12 @@ def decode(pipe: DiffusionPipeline, settings: Settings, latent: Tensor):
         latent = (latent / config.scaling_factor) + (config.get("shift_factor") or 0)
         latent = latent.to(vae.dtype)
 
-    decoded = vae.decode(latent, return_dict=False)[0]
+    # PPU-ZW810E workaround: the VAE decoder's conv2d aborts (SIGABRT) on this
+    # card in both bf16 and fp32 (only a trivial fp32 conv works). Run the VAE
+    # decode on CPU instead; it is a single forward pass and the VAE is small.
+    # Keep the weights in float32 on CPU for best quality.
+    vae = vae.to(device="cpu", dtype=torch.float32)
+    decoded = vae.decode(latent.to(device="cpu", dtype=torch.float32), return_dict=False)[0]
     if settings.frames is not None:
         return pipe.video_processor.postprocess_video(decoded, output_type="np")[0]
     if settings.model == "qwen_image":
